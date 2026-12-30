@@ -100,7 +100,8 @@ canvas#maze{width:100%;height:auto;display:block;border-radius:18px;background:#
 .answer{border:0;border-radius:16px;padding:13px 10px;font-weight:900;font-size:1.02rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .1s}
 .answer:active{transform:translateY(4px)}
 .dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;margin:14px auto 4px}
-.dpad button{border:1px solid var(--line);background:rgba(255,255,255,.09);color:var(--ink);border-radius:14px;font-size:1.3rem;font-weight:900}
+.dpad button{border:1px solid var(--line);background:rgba(255,255,255,.09);color:var(--ink);border-radius:14px;font-size:1.3rem;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dpad button:active{background:rgba(255,210,62,.35)}
 .dpad .sp{visibility:hidden}
 .feedback{min-height:30px;font-weight:900;text-align:center;margin-top:10px;font-size:1.02rem}
 .race{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:900;font-size:.9rem}
@@ -279,7 +280,7 @@ input[type=range]{padding:6px 4px;min-height:40px;accent-color:var(--gold)}
         <button class="btn ghost" onclick="showView('world')">🌍 World Map</button>
         <button class="btn pink" onclick="showView('plans')">💎 7 days free — Word Smithies Pro</button>
       </div>
-      <p style="font-size:.85rem;margin:12px 0 0">Move with <span class="kbd">← ↑ ↓ →</span> / <span class="kbd">W A S D</span>, swipe, tap a monster, or use the on-screen pad.</p>
+      <p style="font-size:.85rem;margin:12px 0 0">Your yellow monster moves only when you press: <strong>one press = one step</strong> with <span class="kbd">← ↑ ↓ →</span> / <span class="kbd">W A S D</span>, one swipe or tap = one step, or use the on-screen pad. Hold to repeat step by step — release and it stops at once.</p>
     </div>
   </div>
 
@@ -297,7 +298,7 @@ input[type=range]{padding:6px 4px;min-height:40px;accent-color:var(--gold)}
       <div class="timerbar"><i id="timerFill" style="width:100%"></i></div>
       <canvas id="maze" width="780" height="660" aria-label="Word maze game arena"></canvas>
       <div class="answers" id="answers"></div>
-      <p class="sub" style="text-align:center;margin:8px auto 0">Steer with arrows / WASD / swipe / pad. <strong>👀 Answers showing (5s):</strong> monsters run — chase and eat the correct one for <strong>+2 points</strong>; it goes to the centre prison cage for <strong>60 seconds</strong>. <strong>🙈 Answers hidden:</strong> monsters chase you and you cannot eat any of them — run! Touching any monster then costs <strong>−1 life</strong>. Use the glowing <strong>portals</strong> (right→left, left→right, top→bottom, bottom→top) and eat 🍎 apples for <strong>+1 extra life</strong>. At 0 lives you serve 60 seconds in the cage.</p>
+      <p class="sub" style="text-align:center;margin:8px auto 0">👆 <strong>One press = one step:</strong> your yellow monster never moves by itself. Press arrows / WASD / pad once for one maze step, hold to repeat slowly, release to stop immediately; one swipe or tap = one step. Tapping a monster only marks it — you still step there yourself. <strong>👀 Answers showing (5s):</strong> monsters run — chase and eat the correct one for <strong>+2 points</strong>; it goes to the centre prison cage for <strong>60 seconds</strong>. <strong>🙈 Answers hidden:</strong> monsters chase you and you cannot eat any of them — run! Touching any monster then costs <strong>−1 life</strong>. Use the glowing <strong>portals</strong> (right→left, left→right, top→bottom, bottom→top) and eat 🍎 apples for <strong>+1 extra life</strong>. At 0 lives you serve 60 seconds in the cage.</p>
       <div class="dpad" aria-label="Movement pad">
         <span class="sp"></span><button data-dir="up" aria-label="Move up">↑</button><span class="sp"></span>
         <button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button>
@@ -449,7 +450,7 @@ input[type=range]{padding:6px 4px;min-height:40px;accent-color:var(--gold)}
 <!-- ============ SETUP ============ -->
 <section class="view" id="view-setup">
   <h2>⚙️ Setup</h2>
-  <p class="sub">Set the timing of the hunt, how fast the monsters run, how often apples appear, and the sound and music. Changes apply straight away — timing changes take effect from the next answer window / question.</p>
+  <p class="sub">Set the timing of the hunt, the game speed (your held-step repeat and the monsters), how often apples appear, and the sound and music. Changes apply straight away — timing changes take effect from the next answer window / question.</p>
   <div class="cols" style="margin-top:14px">
     <div class="card">
       <h3 style="font-size:1.35rem">⏱️ Timing &amp; monsters</h3>
@@ -460,8 +461,9 @@ input[type=range]{padding:6px 4px;min-height:40px;accent-color:var(--gold)}
         <input id="setShowSecs" aria-label="Answers showing seconds" type="number" min="2" max="30" step="1" value="5"></div>
         <div><label>Answers hidden — seconds monsters chase &amp; you run</label>
         <input id="setHideSecs" aria-label="Answers hidden seconds" type="number" min="2" max="60" step="1" value="10"></div>
-        <div><label>Monster speed</label>
-        <select id="setMonsterSpeed"><option value="0.7">Slow — gentle</option><option value="1">Normal</option><option value="1.25">Fast</option><option value="1.5">Very fast — good luck!</option></select></div>
+        <div><label>Game speed — your held steps &amp; the monsters</label>
+        <select id="setMonsterSpeed"><option value="0.5">Slow — gentle (hold: a step every 0.6s)</option><option value="0.7">Calm — default (hold: a step about every 0.43s)</option><option value="1">Normal (hold: a step every 0.3s)</option><option value="1.25">Fast (hold: a step every 0.24s)</option><option value="1.5">Very fast — good luck! (hold: a step every 0.2s)</option></select>
+        <p class="sub" style="margin-top:6px">One press always = one step, at every speed. Speed only sets how soon a <em>held</em> key/pad repeats the next step, and how fast the monsters chase or flee.</p></div>
         <div><label>🍎 Apple appears (extra life)</label>
         <select id="setAppleEvery"><option value="0">Never</option><option value="45">Rarely — about every 45s</option><option value="25">Now and then — about every 25s</option><option value="15">Often — about every 15s</option><option value="8">Very often — about every 8s</option></select></div>
         <div><label>Starting level (CEFR)</label>
@@ -469,8 +471,8 @@ input[type=range]{padding:6px 4px;min-height:40px;accent-color:var(--gold)}
         <div><label>Computer difficulty</label>
         <select id="setDiff"><option>Easy</option><option>Medium</option><option>Hard</option><option>Legend</option></select></div>
       </div>
-      <p class="sub" style="margin-top:12px">Defaults: question <strong>120s</strong>, answers showing <strong>5s</strong>, answers hidden <strong>10s</strong>, repeating until the question time runs out or you eat the correct monster.</p>
-      <div class="row"><button class="btn ghost sm" onclick="resetSetupDefaults()">↩ Reset timing to 120s / 5s / 10s</button></div>
+      <p class="sub" style="margin-top:12px">Defaults: question <strong>120s</strong>, answers showing <strong>5s</strong>, answers hidden <strong>10s</strong>, speed <strong>Calm</strong> — repeating until the question time runs out or you eat the correct monster.</p>
+      <div class="row"><button class="btn ghost sm" onclick="resetSetupDefaults()">↩ Reset timing &amp; Calm speed (120s / 5s / 10s)</button></div>
     </div>
     <div class="card">
       <h3 style="font-size:1.35rem">🔊 Sound &amp; music</h3>
@@ -11708,7 +11710,7 @@ function freshState(){return{
     trialStartedAt:0,trialEndsAt:0,queuedCheckout:null,restoredAt:0},
   billingConfig:{rcIos:"",rcAndroid:"",stripe:"",paypal:""}, /* public/publishable keys only */
   freePlay:{day:"",matches:0},
-  settings:{level:"B1",diff:"Medium",timer:120,questionSecs:120,answerShowSecs:5,answerHideSecs:10,monsterSpeed:1,appleEverySecs:25,sound:true,soundVol:70,music:true,musicVol:45,musicTrack:"forge",muted:false,voice:true}
+  settings:{level:"B1",diff:"Medium",timer:120,questionSecs:120,answerShowSecs:5,answerHideSecs:10,monsterSpeed:0.7,appleEverySecs:25,sound:true,soundVol:70,music:true,musicVol:45,musicTrack:"forge",muted:false,voice:true}
 };}
 var state=freshState();
 function $(id){return document.getElementById(id);}
@@ -11758,7 +11760,7 @@ function refreshHUD(){
 function showView(name){
   if(name==="profile")name="login";
   if(typeof G!=="undefined"&&G&&G.running){
-    if(name!=="play"&&!G.paused){G.paused=true;G.pausedAt=performance.now();}
+    if(name!=="play"&&!G.paused){G.paused=true;G.pausedAt=performance.now();clearHeldInput();}
     else if(name==="play"&&G.paused){var shift=performance.now()-G.pausedAt;G.aiAt+=shift;G.roundStart+=shift;G.paused=false;G.lastTs=0;}
   }
   document.querySelectorAll("section.view").forEach(function(s){s.classList.toggle("on",s.id==="view-"+name);});
@@ -11859,7 +11861,8 @@ function syncSetup(){
   $("setQuestionSecs").value=st.questionSecs==null?120:st.questionSecs;
   $("setShowSecs").value=st.answerShowSecs==null?5:st.answerShowSecs;
   $("setHideSecs").value=st.answerHideSecs==null?10:st.answerHideSecs;
-  $("setMonsterSpeed").value=String(st.monsterSpeed==null?1:st.monsterSpeed);
+  if([0.5,0.7,1,1.25,1.5].indexOf(parseFloat(st.monsterSpeed))<0)st.monsterSpeed=0.7;
+  $("setMonsterSpeed").value=String(st.monsterSpeed);
   $("setAppleEvery").value=String(st.appleEverySecs==null?25:st.appleEverySecs);
   $("setLevel").value=st.level; $("setDiff").value=st.diff;
   $("setSound").checked=!!st.sound; $("setSoundVol").value=st.soundVol==null?70:st.soundVol;
@@ -11880,10 +11883,10 @@ function applySetupLive(){
 }
 function resetSetupDefaults(){
   state.settings.questionSecs=120;state.settings.timer=120;
-  state.settings.answerShowSecs=5;state.settings.answerHideSecs=10;
+  state.settings.answerShowSecs=5;state.settings.answerHideSecs=10;state.settings.monsterSpeed=0.7;
   syncSetup();applySetupLive();
-  $("setupMsg").textContent="↩ Timing reset: question 120s, answers showing 5s, answers hidden 10s.";
-  toast("⚙️ Timing reset to 120s / 5s / 10s.");
+  $("setupMsg").textContent="↩ Reset: question 120s, answers showing 5s, answers hidden 10s, speed Calm.";
+  toast("⚙️ Reset to 120s / 5s / 10s · Calm speed.");
 }
 function openModal(html){$("modalBox").innerHTML=html;$("modal").classList.add("on");}
 function closeModal(){$("modal").classList.remove("on");}
@@ -12361,6 +12364,13 @@ var DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 var DIFF={Easy:{delay:[9000,16000],acc:.45,speed:1.5},Medium:{delay:[6000,11000],acc:.65,speed:1.8},
 Hard:{delay:[4000,8000],acc:.82,speed:2.1},Legend:{delay:[2500,5500],acc:.93,speed:2.4}};
 var G=null, lastCfg=null; /* active game */
+/* Player movement is step-only: one press = one maze cell. A held key/pad
+   repeats single steps at the Setup speed; releasing stops it at once.
+   There is no auto-run, slide, inertia or tap-to-run for the yellow hero. */
+var heldDirs=[], nextHeldStepAt=0;
+function speedMult(){var v=parseFloat(state.settings.monsterSpeed);if(isNaN(v))v=0.7;return Math.max(0.4,Math.min(1.6,v));}
+function heldStepIntervalMs(){return Math.round(300/speedMult());} /* Slow 600ms · Calm ~429ms · Normal 300ms · Fast 240ms · Very fast 200ms */
+function clearHeldInput(){heldDirs.length=0;nextHeldStepAt=0;}
 function isWall(tx,ty){
   if(tx<0||tx>=MW)return !(PORTAL_ROWS.indexOf(ty)>=0&&(tx===-1||tx===MW));
   if(ty<0||ty>=MH)return !(PORTAL_COLS.indexOf(tx)>=0&&(ty===-1||ty===MH));
@@ -12438,6 +12448,7 @@ function startMatch(cfg){
     if(!state.freePlay||state.freePlay.day!==today)state.freePlay={day:today,matches:0};
     state.freePlay.matches++;}
   lastCfg=cfg;
+  clearHeldInput();
   touchStreak();
   G={cfg:cfg,mode:cfg.mode,round:0,rounds:cfg.rounds||10,score:0,rivalScore:0,
      players:cfg.players?cfg.players.map(function(n){return{name:n,score:0,lives:3};}):null,turn:0,
@@ -12458,6 +12469,7 @@ function startMatch(cfg){
   requestAnimationFrame(gameLoop);
 }
 function quitGame(){
+  clearHeldInput();
   if(G)G.running=false; G=null;
   refreshMusic();
   $("prisonBar").innerHTML='<span class="ttl">⛓️ PRISON CAGE</span><span>Empty — eat the correct monster to lock it up for 60s.</span>';
@@ -12561,7 +12573,8 @@ function setupRound(){
     return{word:w.word,x:spawns[i][0]+.5,y:spawns[i][1]+.5,sx:spawns[i][0]+.5,sy:spawns[i][1]+.5,
       dir:["right","left","right","left"][i],color:MONSTER_COLORS[i],alive:true,correct:i===G.correctIdx,wob:Math.random()*6};
   });
-  G.hero={x:6.5,y:7.5,dir:"up",want:"up",face:1,targetIdx:-1,targetPoint:null};
+  clearHeldInput();
+  G.hero={x:6.5,y:7.5,dir:"up",face:1,markIdx:-1,stepAt:0,bumpAt:0};
   while(G.pendingRespawns.length)spawnReleasedMonster(G.pendingRespawns.shift());
   G.apple=null;
   var ae=appleSecs();
@@ -12574,7 +12587,7 @@ function setupRound(){
   }
   setAnswerPhase(true,true);
   updateScoreboard(); updatePrisonBar();
-  setFeedback("👀 Answers showing for "+showSecs()+"s — the monsters run! Chase and eat the correct one (+2 points).","#a8f5b2");
+  setFeedback("👀 Answers showing for "+showSecs()+"s — the monsters run! One press = one step: chase and eat the correct one (+2 points).","#a8f5b2");
   drawMaze();
 }
 /* ---- answer showing / hidden cycle ----
@@ -12594,7 +12607,7 @@ function setAnswerPhase(visible,quiet){
       setFeedback("👀 Answers showing for "+showSecs()+"s — monsters run! Eat the correct one (+2 points).","#a8f5b2");}
   }else{
     G.hideClean=true;
-    if(G.hero){G.hero.targetIdx=-1;}
+    if(G.hero){G.hero.markIdx=-1;}
     if(!quiet){sfxSeq([392,262],130,"sawtooth");
       setFeedback("🙈 Answers hidden for "+hideSecs()+"s — monsters chase you and you cannot eat any of them. RUN! Use the portals!","#ffb3c0");}
   }
@@ -12675,8 +12688,8 @@ function targetMonster(i){
     setFeedback("🙈 Answers are hidden — you cannot eat any monster now. Run! Eating opens when the answers show again.","#ffb3c0");
     return;
   }
-  G.hero.targetIdx=i; G.hero.targetPoint=null;
-  setFeedback("🏃 Running to eat the "+G.monsters[i].color[2]+" monster “"+G.monsters[i].word+"”… steer any time to change your mind.","#8ff5ec");
+  G.hero.markIdx=i;
+  setFeedback("🎯 Marked the "+G.monsters[i].color[2]+" monster “"+G.monsters[i].word+"” — now step to it yourself: one press = one step.","#8ff5ec");
   beep(660,.1);
 }
 function setFeedback(msg,color){var f=$("feedback");f.textContent=msg;f.style.color=color||"var(--ink)";}
@@ -12774,7 +12787,8 @@ function catchMonster(i,viaButton){
   var lives=setLives(curLives()+1);
   imprisonMonster(m,G.players?G.players[G.turn].name:"You");
   G.phase="between"; G.aiDone=true; G.invuln=.9;
-  if(G.hero){G.hero.targetIdx=-1;G.hero.targetPoint=null;}
+  clearHeldInput();
+  if(G.hero){G.hero.markIdx=-1;}
   sfxSeq([880,1174,1568],110,"triangle");
   setFeedback("😋 You ate the "+m.color[2]+" monster “"+G.word.word+"”! +2 points and +1 life ("+lives+" lives) — "+G.word.def+". ⛓️ It is in the centre prison cage for 60s, then it respawns as a hunter.","#a8f5b2");
   if(state.settings.voice)speak(G.word.word);
@@ -12795,7 +12809,8 @@ function monsterEatsYou(m){
     enterPrison("same");
     return;
   }
-  G.hero.x=6.5; G.hero.y=7.5; G.hero.dir="up"; G.hero.want="up"; G.hero.targetIdx=-1; G.hero.targetPoint=null;
+  clearHeldInput();
+  G.hero.x=6.5; G.hero.y=7.5; G.hero.dir="up"; G.hero.face=1; G.hero.markIdx=-1;
   m.x=m.sx; m.y=m.sy; m._tile=null;
   G.invuln=2.5;
   setFeedback("👹 "+who+" ate you! −1 life ("+lives+" left). "+(G.answersVisible
@@ -12808,7 +12823,8 @@ function enterPrison(resume){
   G.phase="prison"; G.prisonTimer=60; G.invuln=0; G.prisonResume=resume; G.prisons++;
   state.prisonCount=(state.prisonCount||0)+1; checkBadges();
   G.aiDone=true;
-  G.hero.x=6.5; G.hero.y=5.5; G.hero.targetIdx=-1; G.hero.targetPoint=null;
+  clearHeldInput();
+  G.hero.x=6.5; G.hero.y=5.5; G.hero.dir="up"; G.hero.face=1; G.hero.markIdx=-1;
   G.monsters.forEach(function(m){if(m.imprisoned)return;m.alive=true;m.x=m.sx;m.y=m.sy;m._tile=null;});
   beep(220,.4,"triangle"); setTimeout(function(){beep(185,.5,"triangle");},220);
   setFeedback("⛓️ PRISON! You are locked in the cage in the centre of the maze for 60 seconds"+(G.prisoners.length?" — sharing it with "+G.prisoners.map(function(pr){return "👹 \u201c"+pr.word+"\u201d ("+Math.ceil(pr.timer)+"s left)";}).join(", "):"")+". Free monsters patrol outside — your score is safe. You will be released with 3 lives.","#ffb3c0");
@@ -12837,7 +12853,7 @@ function roundTimeout(){
   /* Question time (120s by default) ran out: reveal, then a new question. No life lost. */
   G.answered++; G.combo=0;
   if(!G.recordedWrong){recordAnswer(G.word,false);G.recordedWrong=true;}
-  G.aiDone=true; G.phase="between";
+  G.aiDone=true; G.phase="between"; clearHeldInput();
   G.answersVisible=true; renderAnswers();
   beep(220,.35,"triangle");
   if(state.settings.voice)speak(G.word.word);
@@ -12848,7 +12864,7 @@ function roundTimeout(){
 function aiAnswers(){
   var d=DIFF[G.cfg.diff||"Medium"];
   if(Math.random()<d.acc){
-    G.aiDone=true;
+    G.aiDone=true; clearHeldInput();
     G.rivalScore+=2; G.oppLives=Math.min(9,G.oppLives+1); G.phase="between"; G.combo=0;
     recordAnswer(G.word,false);
     var cm=G.monsters.filter(function(m){return m.correct;})[0];
@@ -12868,6 +12884,7 @@ function aiAnswers(){
 }
 function endMatch(){
   if(!G)return;
+  clearHeldInput();
   G.phase="between"; G.running=false;
   $("battleBar").classList.add("hidden");
   var cfg=G.cfg, myScore=G.players?Math.max(G.players[0].score,G.players[1].score):G.score;
@@ -12976,7 +12993,7 @@ function bfsDistMap(target){
 function inCageZone(tx,ty){return tx>=5&&tx<=7&&ty>=4&&ty<=6;}
 function updateMonsters(dt){
   var prison=G.phase==="prison", visible=G.answersVisible;
-  var mult=state.settings.monsterSpeed||1;
+  var mult=speedMult();
   var base=(G.cfg.rival&&DIFF[G.cfg.diff||"Medium"])?DIFF[G.cfg.diff||"Medium"].speed:1.55;
   var chaseSpeed=Math.min(2.4,base+G.round*.06)*mult;
   var fleeSpeed=2.25*mult;
@@ -13022,7 +13039,7 @@ function updateMonsters(dt){
         }
       }
     }
-    moveEntity(m,dt,prison?1.35:visible?fleeSpeed:chaseSpeed+(m.released?.15:0));
+    moveEntity(m,dt,prison?1.35*mult:visible?fleeSpeed:chaseSpeed+(m.released?.15*mult:0));
     if(prison||!G||G.phase!=="chase")return;
     var dx=m.x-G.hero.x,dy=m.y-G.hero.y;
     if(dx*dx+dy*dy<.36){
@@ -13049,23 +13066,10 @@ function gameLoop(ts){
     }
   }else if(G.phase==="chase"){
     if(G.invuln>0)G.invuln-=dt;
-    var h=G.hero;
-    /* tap-to-eat: hero pathfinds to the tapped monster or point */
-    if(h.targetIdx>=0){
-      var tm=G.monsters[h.targetIdx];
-      if(tm&&tm.alive)h.want=bfsDir(h,tm); else h.targetIdx=-1;
-    }else if(h.targetPoint){
-      if(Math.hypot(h.x-h.targetPoint.x,h.y-h.targetPoint.y)<.35)h.targetPoint=null;
-      else h.want=bfsDir(h,h.targetPoint);
-    }
-    if(h.want!==h.dir){
-      var horiz=DIRS[h.want][0]!==0;
-      if(horiz&&Math.abs(h.y-(Math.floor(h.y)+.5))<.22){h.y=Math.floor(h.y)+.5;h.dir=h.want;}
-      else if(!horiz&&Math.abs(h.x-(Math.floor(h.x)+.5))<.22){h.x=Math.floor(h.x)+.5;h.dir=h.want;}
-      else if(DIRS[h.want][0]===-DIRS[h.dir][0]&&DIRS[h.want][1]===-DIRS[h.dir][1])h.dir=h.want;
-    }
-    moveEntity(h,dt,4.3);
-    if(DIRS[h.dir][0]!==0)h.face=DIRS[h.dir][0];
+    /* The yellow hero NEVER moves by itself: no auto-run, slide or inertia.
+       A press steps one cell immediately (see pressDirection/stepHero);
+       this only repeats single steps while a key/pad stays held. */
+    tickHeldStep(ts);
     updateMonsters(dt);
     if(G&&G.phase==="chase"){
       G.timer-=dt;
@@ -13151,7 +13155,7 @@ function drawMaze(){
   G.monsters.forEach(function(m,mi){
     if(!m.alive)return;
     var mx=m.x*TILE,my=m.y*TILE+Math.sin(m.wob)*3;
-    if(G.hero&&G.hero.targetIdx===mi){
+    if(G.hero&&G.hero.markIdx===mi){
       ctx.strokeStyle="#ffd23e";ctx.lineWidth=3.5;
       ctx.beginPath();ctx.arc(mx,my,33+Math.sin(performance.now()/160)*3,0,7);ctx.stroke();
     }
@@ -13187,17 +13191,20 @@ function drawMaze(){
   });
   /* hero orb */
   var h=G.hero,hx=h.x*TILE,hy=h.y*TILE;
+  var bumpAge=performance.now()-(h.bumpAt||0);
+  if(bumpAge<130&&DIRS[h.dir]){hx-=DIRS[h.dir][0]*4*(1-bumpAge/130);hy-=DIRS[h.dir][1]*4*(1-bumpAge/130);}
   if(!(G.invuln>0&&Math.floor(performance.now()/130)%2===0)){
     ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.ellipse(hx,hy+25,21,7,0,0,7);ctx.fill();
     var hg=ctx.createRadialGradient(hx-10,hy-14,5,hx,hy,28);
     hg.addColorStop(0,"#fffbe8");hg.addColorStop(.3,"#ffd23e");hg.addColorStop(1,"#ff8a00");
-    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,26,0,7);ctx.fill();
+    var stepAge=performance.now()-(h.stepAt||0),heroR=26+(stepAge<150?Math.sin(stepAge/150*Math.PI)*2.5:0);
+    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,heroR,0,7);ctx.fill();
     ctx.strokeStyle="#9a4a00";ctx.lineWidth=2;ctx.stroke();
     /* smith hammer crest */
     ctx.font="17px serif";ctx.textAlign="center";ctx.fillText("⚒️",hx,hy-27);
     [[-9,-4],[9,-4]].forEach(function(o){
       ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(hx+o[0],hy+o[1],7.5,0,7);ctx.fill();
-      ctx.fillStyle="#2a1600";ctx.beginPath();ctx.arc(hx+o[0]+h.face*2.4,hy+o[1]+1,3.6,0,7);ctx.fill();
+      ctx.fillStyle="#2a1600";ctx.beginPath();ctx.arc(hx+o[0]+h.face*2.4,hy+o[1]+(h.dir==="up"?-1.6:h.dir==="down"?2.6:1),3.6,0,7);ctx.fill();
     });
     ctx.strokeStyle="#7a3c00";ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,hy+5,9,Math.PI*.12,Math.PI*.88);ctx.stroke();
     ctx.fillStyle="rgba(255,120,120,.55)";
@@ -13280,30 +13287,125 @@ function drawMaze(){
     ctx.strokeText(label,cv.width/2,34);ctx.fillText(label,cv.width/2,34);
   }
 }
-/* ---- input ---- */
-function setDir(d){if(G&&G.hero&&G.phase==="chase"){G.hero.want=d;G.hero.targetIdx=-1;G.hero.targetPoint=null;}}
+/* ---- input: one press = one step ----
+   The yellow hero moves ONLY on a fresh press/tap/swipe, exactly one maze
+   cell. Holding a key or pad button repeats single steps at the Setup
+   speed; releasing stops immediately. No auto-run/slide/inertia/tap-to-run:
+   tapping a monster or answer only marks it. */
+function checkHeroContacts(){
+  if(!G||G.phase!=="chase"||!G.hero)return;
+  if(G.apple&&Math.hypot(G.apple.x-G.hero.x,G.apple.y-G.hero.y)<.62)tickApple(0);
+  if(!G||G.phase!=="chase")return;
+  for(var i=0;i<G.monsters.length;i++){
+    var m=G.monsters[i];
+    if(!m.alive)continue;
+    var dx=m.x-G.hero.x,dy=m.y-G.hero.y;
+    if(dx*dx+dy*dy<.3844){ /* stepped onto / right against a monster */
+      if(G.answersVisible&&m.correct)catchMonster(i,false);
+      else if(G.invuln<=0)monsterEatsYou(m);
+      return;
+    }
+  }
+}
+function stepHero(dir){
+  if(!G||!G.running||G.paused||G.phase!=="chase"||!G.hero||!DIRS[dir])return false;
+  var h=G.hero,d=DIRS[dir];
+  h.dir=dir; if(d[0]!==0)h.face=d[0];
+  var tx=Math.floor(h.x)+d[0],ty=Math.floor(h.y)+d[1];
+  var t=wrapTile(tx,ty); /* portals: step out one side, land in the opposite side */
+  if(isWall(t[0],t[1])){
+    var now=performance.now();
+    if(now-(h.bumpAt||0)>220)beep(180,.08,"square"); /* wall bump: face it, stay put */
+    h.bumpAt=now;
+    return false;
+  }
+  var throughPortal=(t[0]!==tx||t[1]!==ty);
+  h.x=t[0]+.5; h.y=t[1]+.5; h.stepAt=performance.now();
+  if(throughPortal)beep(520,.12,"triangle");
+  checkHeroContacts();
+  return true;
+}
+function pressDirection(dir){
+  if(!G||!G.running||G.paused||G.phase!=="chase")return;
+  var i=heldDirs.indexOf(dir); if(i>=0)heldDirs.splice(i,1);
+  heldDirs.push(dir);
+  stepHero(dir); /* the press itself: exactly one step */
+  nextHeldStepAt=performance.now()+heldStepIntervalMs();
+}
+function releaseDirection(dir){
+  var i=heldDirs.indexOf(dir); if(i<0)return;
+  heldDirs.splice(i,1);
+  /* Release stops movement at once. If another direction is still held it
+     does not step on release — its next repeat is a full interval away. */
+  nextHeldStepAt=heldDirs.length?performance.now()+heldStepIntervalMs():0;
+}
+function tickHeldStep(now){
+  if(!heldDirs.length||!G||!G.running||G.paused||G.phase!=="chase")return;
+  if(now<nextHeldStepAt)return;
+  stepHero(heldDirs[heldDirs.length-1]);
+  /* Schedule from now: a laggy frame never bursts catch-up steps. */
+  nextHeldStepAt=now+heldStepIntervalMs();
+}
+var KEY_DIRS={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",
+  w:"up",s:"down",a:"left",d:"right",
+  KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right"};
+function keyDirection(e){
+  return KEY_DIRS[e.key]||KEY_DIRS[(e.key||"").toLowerCase()]||KEY_DIRS[e.code]||null;
+}
+function typingTarget(e){
+  var t=e.target;
+  return t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"||t.isContentEditable);
+}
 document.addEventListener("keydown",function(e){
-  if(!G||!G.running)return;
-  var map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",
-    w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
-  if(map[e.key]){setDir(map[e.key]);e.preventDefault();}
+  var dir=keyDirection(e);
+  if(!dir||typingTarget(e))return;
+  if($("modal").classList.contains("on"))return;
+  if(!G||!G.running||G.paused||G.phase!=="chase")return; /* held through prison/between never starts moving */
+  e.preventDefault();
+  if(e.repeat)return; /* OS key-repeat is ignored; tickHeldStep controls the rate */
+  pressDirection(dir);
 });
+document.addEventListener("keyup",function(e){
+  var dir=keyDirection(e);
+  if(dir)releaseDirection(dir);
+});
+window.addEventListener("blur",clearHeldInput);
+document.addEventListener("visibilitychange",function(){if(document.hidden)clearHeldInput();});
 document.querySelectorAll(".dpad button").forEach(function(b){
-  b.addEventListener("pointerdown",function(e){e.preventDefault();setDir(b.dataset.dir);});
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    try{b.setPointerCapture(e.pointerId);}catch(err){}
+    pressDirection(b.dataset.dir); /* one tap = one step; hold repeats, release stops */
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+    b.addEventListener(ev,function(){releaseDirection(b.dataset.dir);});
+  });
+  b.addEventListener("contextmenu",function(e){e.preventDefault();});
+  b.addEventListener("click",function(e){
+    if(e.detail===0)stepHero(b.dataset.dir); /* keyboard Enter/Space on the pad: one step */
+  });
 });
 (function(){
-  var cv=$("maze"),sx=0,sy=0;
-  cv.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  var cv=$("maze"),sx=0,sy=0,swiped=false,suppressClickUntil=0;
+  cv.addEventListener("touchstart",function(e){
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;swiped=false;
+  },{passive:true});
   cv.addEventListener("touchmove",function(e){
     var dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
-    if(Math.abs(dx)+Math.abs(dy)>26){
-      setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
-      sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+    if(!swiped&&Math.abs(dx)+Math.abs(dy)>26){
+      swiped=true; /* one swipe = one step, however long the swipe */
+      stepHero(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
     }
     e.preventDefault();
   },{passive:false});
+  cv.addEventListener("touchend",function(){
+    if(swiped)suppressClickUntil=performance.now()+700; /* the swipe's click must not add a step */
+    swiped=false;
+  },{passive:true});
+  cv.addEventListener("touchcancel",function(){swiped=false;},{passive:true});
   cv.addEventListener("click",function(e){
-    if(!G||G.phase!=="chase")return;
+    if(performance.now()<suppressClickUntil)return;
+    if(!G||G.phase!=="chase"||G.paused||!G.hero)return;
     var r=cv.getBoundingClientRect();
     var x=(e.clientX-r.left)/r.width*MW,y=(e.clientY-r.top)/r.height*MH;
     var best=-1,bd=1.2;
@@ -13312,14 +13414,17 @@ document.querySelectorAll(".dpad button").forEach(function(b){
       var d=Math.hypot(m.x-x,m.y-y); if(d<bd){bd=d;best=i;}
     });
     if(best>=0){
+      /* Tap a monster = mark it only. It never runs you there. */
       if(G.monsters[best].released&&G.answersVisible){
         beep(196,.25,"sawtooth");
         setFeedback("👹 That is a released hunter — it cannot be eaten. Only the correct-answer monster can be eaten, while answers show.","#ffb3c0");
       }else targetMonster(best);
+      return;
     }
-    else if(!isWall(Math.floor(x),Math.floor(y))){
-      G.hero.targetIdx=-1; G.hero.targetPoint={x:x,y:y};
-    }
+    /* Tap a direction = one step that way (dominant axis from the hero). */
+    var dx=x-G.hero.x,dy=y-G.hero.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<.5)return;
+    stepHero(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
   });
 })();
 /* hero parallax */
@@ -13358,7 +13463,7 @@ $("setHideSecs").addEventListener("change",function(){
   state.settings.answerHideSecs=clampNum(this.value,2,60,10);this.value=state.settings.answerHideSecs;applySetupLive();
   $("setupMsg").textContent="🙈 Answers now stay hidden for "+state.settings.answerHideSecs+" seconds — monsters chase you and you run.";
 });
-$("setMonsterSpeed").addEventListener("change",function(){state.settings.monsterSpeed=parseFloat(this.value)||1;toast("👹 Monster speed: "+this.options[this.selectedIndex].text);});
+$("setMonsterSpeed").addEventListener("change",function(){state.settings.monsterSpeed=parseFloat(this.value)||0.7;clearHeldInput();toast("🎮 Game speed: "+this.options[this.selectedIndex].text+" — one press still = one step.");$("setupMsg").textContent="🎮 Speed set: "+this.options[this.selectedIndex].text+". One press always = one step; this sets the held-key repeat and monster speed.";});
 $("setAppleEvery").addEventListener("change",function(){
   state.settings.appleEverySecs=parseInt(this.value,10);
   if(G&&G.phase==="chase"&&!G.apple)G.appleTimer=state.settings.appleEverySecs>0?Math.min(G.appleTimer||state.settings.appleEverySecs,state.settings.appleEverySecs):0;
